@@ -1,0 +1,19 @@
+[trading]
+mode = "live"
+
+# Conservative live settings — start small
+[strategies.market_maker]
+half_spread_bps = 15.0          # wider spread = safer
+quote_quantity_usd = 10.0       # smaller orders
+max_inventory_usd = 50.0        # tighter inventory limit
+
+[strategies.cross_exchange_arb]
+min_profit_bps = 10.0           # higher threshold = fewer but safer trades
+max_quantity_usd = 15.0         # smaller arb size
+
+[risk]
+max_position_per_symbol_usd = 50.0
+max_total_position_usd = 100.0
+max_daily_loss_usd = 10.0
+max_hourly_loss_usd = 5.0
+max_order_size_usd = 25.0

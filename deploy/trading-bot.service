@@ -1,0 +1,42 @@
+# Systemd service file for the trading bot
+# Install: sudo cp deploy/trading-bot.service /etc/systemd/system/
+# Enable:  sudo systemctl enable trading-bot
+# Start:   sudo systemctl start trading-bot
+# Logs:    sudo journalctl -u trading-bot -f
+
+[Unit]
+Description=Crypto HFT Trading Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trader
+Group=trader
+WorkingDirectory=/home/trader/trading
+Environment=PATH=/home/trader/trading/.venv/bin:/usr/bin:/bin
+EnvironmentFile=/home/trader/trading/.env
+ExecStart=/home/trader/trading/.venv/bin/python -m src paper
+Restart=on-failure
+RestartSec=10
+StartLimitBurst=5
+StartLimitIntervalSec=300
+
+# Graceful shutdown: send SIGTERM, wait 30s for orders to cancel, then SIGKILL
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/trader/trading/data
+PrivateTmp=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=trading-bot
+
+[Install]
+WantedBy=multi-user.target

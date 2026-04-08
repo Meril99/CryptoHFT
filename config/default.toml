@@ -1,0 +1,57 @@
+[trading]
+mode = "paper"
+symbols = ["BTC/USDT", "ETH/USDT"]
+
+[exchanges.binance]
+enabled = true
+type = "spot"
+rate_limit_buffer = 0.8
+
+[exchanges.bybit]
+enabled = true
+type = "spot"
+rate_limit_buffer = 0.8
+
+[strategies.market_maker]
+enabled = true
+exchanges = ["binance"]
+half_spread_bps = 10.0
+quote_quantity_usd = 20.0
+max_inventory_usd = 100.0
+inventory_skew_factor = 0.5
+refresh_interval_ms = 1000
+order_layers = 1
+
+[strategies.cross_exchange_arb]
+enabled = true
+exchanges = ["binance", "bybit"]
+min_profit_bps = 5.0
+max_quantity_usd = 30.0
+fee_estimate_bps = 20.0
+
+[risk]
+max_position_per_symbol_usd = 100.0
+max_total_position_usd = 300.0
+max_daily_loss_usd = 20.0
+max_hourly_loss_usd = 10.0
+max_order_size_usd = 50.0
+max_open_orders = 10
+max_orderbook_age_ms = 5000
+
+[risk.kill_switch]
+rapid_loss_count = 5
+rapid_loss_window_seconds = 60
+connectivity_timeout_seconds = 30
+
+[paper]
+simulated_fill_delay_ms = 50
+simulated_slippage_bps = 2.0
+simulated_fee_rate = 0.001
+
+[logging]
+level = "INFO"
+json_output = false
+log_dir = "data/logs"
+
+[persistence]
+db_path = "data/trades.db"
