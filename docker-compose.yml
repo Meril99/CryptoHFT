@@ -1,0 +1,72 @@
+# =============================================================================
+# Docker Compose — Crypto HFT Bot
+#
+# Services:
+#   bot-paper  — Paper trading (simulated execution, real market data)
+#   bot-live   — Live trading (requires API keys in .env)
+#
+# Usage:
+#   docker compose up bot-paper             # Start paper trading
+#   docker compose --profile live up bot-live  # Start live trading
+#   docker compose logs -f bot-paper        # Follow logs
+#   docker compose down                     # Stop everything
+# =============================================================================
+
+services:
+  bot-paper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hft-paper
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: ["python", "-m", "src", "paper"]
+    volumes:
+      - trade-data:/app/data
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1G
+        reservations:
+          cpus: "0.5"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  bot-live:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hft-live
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: ["python", "-m", "src", "live"]
+    volumes:
+      - trade-data:/app/data
+    profiles:
+      - live
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 2G
+        reservations:
+          cpus: "1.0"
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "10"
+
+volumes:
+  trade-data:
+    driver: local
